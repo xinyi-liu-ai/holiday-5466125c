@@ -115,7 +115,7 @@
         gate.classList.add("gone"); done();
         setTimeout(() => gate.remove(), 1000);
       };
-      gate.addEventListener("click", open); gate.addEventListener("pointerup", open);
+      gate.addEventListener("click", open);   // 只用 click：iPhone 不把 pointerup 当成“用户点了”，在那里开声音会没声
       return;
     }
     try { if (sessionStorage.getItem("xmas-unlocked") === pw) return done(); } catch (e) {}

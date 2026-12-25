@@ -92,12 +92,18 @@
     if (v === 0 && playing && muted) { setTimeout(() => { if (muted) { clearInterval(timer); playing = false; } }, 1500); }
   }
   function unlockAudio() {
+    // iPhone：当成“播放音乐”，静音拨片打开也照样响（线上版在 boot.js 里已经做过一次，这里补上本地版和后面的点击）
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    if (window.__xsil && window.__xsil.paused && !document.hidden) window.__xsil.play().catch(() => {});
     if (C.music && !audioEl) { audioEl = new Audio(C.music); audioEl.loop = true; audioEl.preload = "auto"; }
-    if (!C.music) { setup(); if (ctx && ctx.state === "suspended") ctx.resume(); }
+    if (!C.music) {
+      setup();
+      if (ctx && ctx.state !== "running") { try { ctx.resume(); } catch (e) {} }   // iOS 还会有 "interrupted" 状态
+    }
     apply();
   }
-  // 浏览器要求先有一次点击才能出声：第一次点屏幕时把声音准备好
-  ["pointerdown", "touchend", "keydown"].forEach((ev) => addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+  // 浏览器要求先有一次点击才能出声：每次点屏幕都顺手检查一下声音通道（iPhone 只认 touchend / click）
+  ["pointerdown", "touchend", "click", "keydown"].forEach((ev) => addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 
   // 回忆里的视频一播放，背景音乐就压低；停了再回来
   document.addEventListener("play", (e) => { if (e.target.tagName === "VIDEO") { ducked = true; apply(); } }, true);
@@ -105,7 +111,11 @@
     if (e.target.tagName !== "VIDEO") return;
     setTimeout(() => { ducked = [...document.querySelectorAll("video")].some((v) => !v.paused); apply(); }, 50);
   }, true));
-  document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : (target() && ctx.resume()); if (audioEl && document.hidden) audioEl.pause(); else apply(); });
+  document.addEventListener("visibilitychange", () => {
+    if (window.__xsil) { if (document.hidden) window.__xsil.pause(); else window.__xsil.play().catch(() => {}); }
+    if (ctx) document.hidden ? ctx.suspend() : (target() && ctx.resume());
+    if (audioEl && document.hidden) audioEl.pause(); else apply();
+  });
 
   window.XMusic = {
     start() { wantPlay = true; unlockAudio(); },

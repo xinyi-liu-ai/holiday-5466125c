@@ -276,3 +276,19 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .xt-photo, .xt-strip { background: #e8dfcd; }
 .xt-photo img, .xt-strip img { object-fit: contain; background: #e8dfcd; }
 .xt-nav button.to-letter { font-size: 22px; }
+
+/* 线上版的密码开场页 */
+.xt-pwgate { cursor: default; }
+.xt-pwform { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.xt-pwform label { font-family: var(--italic); font-size: 18px; color: #f3e3bf; letter-spacing: .04em; }
+.xt-pwform input {
+  width: min(250px, 78vw); padding: 11px 16px; border-radius: 999px; text-align: center;
+  font: 16px/1.2 var(--sans); letter-spacing: .12em; color: #fff6df;   /* 16px：iPhone 点输入框不会放大页面 */
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--line); outline: none;
+  -webkit-appearance: none; appearance: none; transition: border-color .2s, box-shadow .2s;
+}
+.xt-pwform input::placeholder { color: rgba(243, 227, 191, .35); letter-spacing: .2em; }
+.xt-pwform input:focus { border-color: rgba(243, 207, 127, .8); box-shadow: 0 0 0 3px rgba(243, 207, 127, .15); }
+.xt-pwform .xt-open { margin-top: 6px; animation: none; }
+.xt-pwform.busy input { opacity: .5; }
+.xt-pwgate .boot-msg { min-height: 1.2em; opacity: .8; color: #f3e3bf; }
